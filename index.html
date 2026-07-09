@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muchi — Drawing Arm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #E8E4D8;
+    --paper-2: #DFDACB;
+    --ink: #1A1A18;
+    --graphite: #5B5850;
+    --line-blue: #24478F;
+    --brass: #A9784A;
+    --rule: #C9C3B0;
+    --radius: 3px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  body {
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+    background-color: var(--paper);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--line-blue);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brass);
+    display: inline-block;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: clamp(36px, 6vw, 56px);
+    line-height: 1.05;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    font-size: 16px;
+    color: var(--graphite);
+    max-width: 46ch;
+    line-height: 1.55;
+    margin: 0 0 40px;
+  }
+
+  .hero-svg {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 0 44px;
+    display: block;
+  }
+  .hero-svg path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 900;
+    stroke-dashoffset: 900;
+    animation: draw 2.6s ease forwards 0.2s;
+  }
+  .hero-svg circle {
+    fill: var(--brass);
+    opacity: 0;
+    animation: appear 0.4s ease forwards 2.4s;
+  }
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes appear {
+    to { opacity: 1; }
+  }
+
+  hr.rule {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 0 0 40px;
+  }
+
+  .panel {
+    background: rgba(255,255,255,0.35);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--graphite);
+    margin-bottom: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 84px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 14px;
+    line-height: 1.5;
+  }
+  textarea:focus {
+    outline: 2px solid var(--line-blue);
+    outline-offset: 1px;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .hint {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--graphite);
+  }
+
+  button {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    color: var(--paper);
+    background: var(--ink);
+    border: none;
+    border-radius: var(--radius);
+    padding: 13px 22px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  button:hover:not(:disabled) { background: var(--line-blue); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { background: var(--rule); color: var(--graphite); cursor: not-allowed; }
+
+  button:focus-visible { outline: 2px solid var(--line-blue); outline-offset: 2px; }
+
+  .stage {
+    border: 1px dashed var(--rule);
+    border-radius: var(--radius);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .stage .placeholder {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--rule);
+    text-align: center;
+    padding: 24px;
+  }
+
+  .stage .loading {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--line-blue);
+  }
+
+  .error {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #A03A2C;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .send-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--graphite);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Pen plotter &middot; Robot arm</div>
+  <h1>Type it.<br>Muchi draws it.</h1>
+  <p class="sub">
+    Describe anything. Muchi turns it into a single-line drawing,
+    then traces it by hand — one continuous stroke at a time.
+  </p>
+
+  <svg class="hero-svg" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M30,130 L30,60 Q30,40 50,40 L110,40 L150,15 L190,45 Q230,20 260,45 Q300,15 340,50 L340,130" />
+    <circle cx="340" cy="50" r="5" />
+  </svg>
+
+  <hr class="rule" />
+
+  <div class="panel">
+    <label for="prompt">Describe the drawing</label>
+    <textarea id="prompt" placeholder="A fox sitting under a pine tree, simple outline"></textarea>
+    <div class="row">
+      <span class="hint" id="charhint">Keep it simple — one clear subject works best.</span>
+      <button id="generateBtn">Generate</button>
+    </div>
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <div class="panel">
+    <label>Preview</label>
+    <div class="stage" id="stage">
+      <div class="placeholder">Your line drawing will appear here.<br>Nothing generated yet.</div>
+    </div>
+    <div class="send-row">
+      <button id="sendBtn" disabled>Send to Muchi</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>MUCHI DRAWING ARM &middot; v0.1</span>
+    <span>Output: single-weight line art, 1024&times;1024</span>
+  </footer>
+
+</div>
+
+<script>
+  const promptEl = document.getElementById('prompt');
+  const generateBtn = document.getElementById('generateBtn');
+  const sendBtn = document.getElementById('sendBtn');
+  const stage = document.getElementById('stage');
+  const errorMsg = document.getElementById('errorMsg');
+
+  let currentImage = null;
+
+  function setStage(html) {
+    stage.innerHTML = html;
+  }
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.style.display = 'block';
+  }
+
+  function clearError() {
+    errorMsg.style.display = 'none';
+    errorMsg.textContent = '';
+  }
+
+  generateBtn.addEventListener('click', async () => {
+    const prompt = promptEl.value.trim();
+    clearError();
+
+    if (!prompt) {
+      showError('Type something for Muchi to draw first.');
+      return;
+    }
+
+    generateBtn.disabled = true;
+    sendBtn.disabled = true;
+    setStage('<div class="loading">Generating line art&hellip;</div>');
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Something went wrong.');
+      }
+
+      currentImage = data.image;
+      setStage(`<img src="${data.image}" alt="Generated line drawing of: ${prompt}" />`);
+      sendBtn.disabled = false;
+    } catch (err) {
+      setStage('<div class="placeholder">Your line drawing will appear here.<br>Nothing generated yet.</div>');
+      showError(err.message || 'Generation failed. Try again.');
+    } finally {
+      generateBtn.disabled = false;
+    }
+  });
+
+  sendBtn.addEventListener('click', () => {
+    // Placeholder hook: wire this up to whatever sends drawing
+    // coordinates/commands to the physical arm (e.g. another API
+    // route, a local server, or a serial/WebSocket bridge).
+    alert('Hook this button up to your drawing-arm control endpoint.\nImage is ready in `currentImage` (base64 PNG).');
+  });
+</script>
+</body>
+</html>
