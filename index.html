@@ -351,12 +351,40 @@
     }
   });
 
-  sendBtn.addEventListener('click', () => {
-    // Placeholder hook: wire this up to whatever sends drawing
-    // coordinates/commands to the physical arm (e.g. another API
-    // route, a local server, or a serial/WebSocket bridge).
-    alert('Hook this button up to your drawing-arm control endpoint.\nImage is ready in `currentImage` (base64 PNG).');
-  });
+const LOCAL_APP_URL = "http://localhost:5005/draw";
+const SHARED_SECRET = "change-me-to-something-private"; // must match server.py
+
+sendBtn.addEventListener('click', async () => {
+  if (!currentImage) return;
+
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Sending to Muchi...";
+  clearError();
+
+  try {
+    const res = await fetch(LOCAL_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: currentImage, key: SHARED_SECRET }),
+    });
+    const data = await res.json();
+
+    if (!res.ok || data.status === 'error') {
+      throw new Error(data.message || 'The local Muchi app rejected the request.');
+    }
+
+    sendBtn.textContent = "Sent!";
+    setTimeout(() => { sendBtn.textContent = "Send to Muchi"; }, 2000);
+  } catch (err) {
+    showError(
+      "Couldn't reach the Muchi app on this computer. Make sure it's running " +
+      "(the customer needs to have opened it) — " + err.message
+    );
+    sendBtn.textContent = "Send to Muchi";
+  } finally {
+    sendBtn.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
