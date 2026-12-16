@@ -1,6 +1,6 @@
 // api/generate.js
 // Vercel serverless function — runs server-side only.
-// This is where the secret OPENAI_API_KEY lives. It never reaches the browser.
+// secret OPENAI_API_KEY located here
 
 export default async function handler(req, res) {
   // Let the GitHub Pages site call this function (CORS).
@@ -24,13 +24,18 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Server is missing OPENAI_API_KEY.' });
   }
 
-  // Bias the generation toward something a pen plotter / drawing arm can
-  // actually trace: single-weight black line art, no shading, no gradients.
+  // Tuned for the drawing arm: it has no pen lift (so one unbroken line is
+  // ideal), the path finder merges lines that sit close together, and it
+  // drops tiny details. So ask for a bold, simple, single-line drawing.
   const plotterPrompt =
-    `Simple black and white line art of: ${prompt.trim()}. ` +
-    `Clean single-weight continuous outlines only, no shading, no gradients, ` +
-    `no fill, no hatching, minimal detail, white background, vector line drawing ` +
-    `style suitable for a pen plotter to trace.`;
+    `A continuous single-line drawing of: ${prompt.trim()}. ` +
+    `The whole picture is ONE unbroken black line, as if drawn without ever lifting the pen. ` +
+    `Very simple and minimal: only the essential shape, drawn with a few smooth, flowing curves, ` +
+    `no small details, no texture, no hair or fur strands, no patterns, no text or letters. ` +
+    `Never draw double outlines or parallel lines close together; keep every line well apart from the others. ` +
+    `One subject only, centered, filling most of the frame, with no background, no ground line, ` +
+    `no shadows and no border. Uniform medium-thick black line on a plain white background, ` +
+    `no shading, no fill, no gradients.`;
 
   try {
     const openaiRes = await fetch('https://api.openai.com/v1/images/generations', {
