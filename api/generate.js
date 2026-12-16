@@ -31,8 +31,9 @@ export default async function handler(req, res) {
     `A continuous one-line drawing of: ${prompt.trim()}. ` +
     `The whole picture is ONE unbroken black line, drawn without ever lifting the pen; ` +
     `the line may loop and cross itself to move between parts. ` +
-    `Draw the subject as it really looks, with realistic proportions and its real parts, ` +
-    `clearly recognizable but not abstract. No added style: not cartoon, not cute, ` +
+    `Draw the subject plainly and accurately, as it really looks, with realistic proportions and its real parts. ` +
+    `Show its main features with a moderate amount of detail so it is clearly recognizable, not abstract. ` +
+    `No added style: not cartoon, not cute, no exaggeration, no decoration, ` +
     `no faces or eyes unless the subject really has them. ` +
     `No tiny details, no texture, no hair or fur strands, no patterns, no text or letters. ` +
     `Never draw double outlines or parallel lines close together; keep every line well apart from the others. ` +
