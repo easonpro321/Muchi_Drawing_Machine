@@ -24,15 +24,16 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Server is missing OPENAI_API_KEY.' });
   }
 
-  // Tuned for the drawing arm and for kids: one unbroken line (the arm has no
-  // pen lift) but still clearly recognizable, with bold well-spaced lines (the
+  // Tuned for the drawing arm: one unbroken line (the arm has no pen lift),
+  // realistic proportions with no added style, and bold well-spaced lines (the
   // path finder merges lines that sit close together and drops tiny details).
   const plotterPrompt =
-    `A continuous one-line drawing of: ${prompt.trim()}, in a cute, friendly style for kids. ` +
+    `A continuous one-line drawing of: ${prompt.trim()}. ` +
     `The whole picture is ONE unbroken black line, drawn without ever lifting the pen; ` +
     `the line may loop and cross itself to move between parts. ` +
-    `It must still be clearly recognizable, not abstract: show the subject's key features ` +
-    `(for example eyes, ears, nose, mouth, paws, tail, wheels, windows) with a moderate amount of detail. ` +
+    `Draw the subject as it really looks, with realistic proportions and its real parts, ` +
+    `clearly recognizable but not abstract. No added style: not cartoon, not cute, ` +
+    `no faces or eyes unless the subject really has them. ` +
     `No tiny details, no texture, no hair or fur strands, no patterns, no text or letters. ` +
     `Never draw double outlines or parallel lines close together; keep every line well apart from the others. ` +
     `One subject only, centered, filling most of the frame, with no background, no ground line, ` +
