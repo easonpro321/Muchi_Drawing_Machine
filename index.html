@@ -354,36 +354,49 @@
     }
   });
 
-const LOCAL_APP_URL = "http://localhost:5005/draw";
-const SHARED_SECRET = "change-me-to-something-private"; // must match server.py
+// "Send to Muchi" saves the image to a list in this browser. The drawing-arm
+// webapp (same github.io site) shows that list so you can pick one to draw.
+const GALLERY_KEY = 'muchiGallery';
+const GALLERY_MAX = 8;
+
+function shrinkImage(src, maxD) {
+  // The arm's path generator works at 640 px, so store at that size to save space.
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => {
+      const sc = Math.min(1, maxD / Math.max(im.width, im.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(im.width * sc);
+      cv.height = Math.round(im.height * sc);
+      const c2 = cv.getContext('2d');
+      c2.fillStyle = '#fff';
+      c2.fillRect(0, 0, cv.width, cv.height);
+      c2.drawImage(im, 0, 0, cv.width, cv.height);
+      resolve(cv.toDataURL('image/png'));
+    };
+    im.onerror = () => reject(new Error('Could not read the generated image.'));
+    im.src = src;
+  });
+}
 
 sendBtn.addEventListener('click', async () => {
   if (!currentImage) return;
-
   sendBtn.disabled = true;
-  sendBtn.textContent = "Sending to Muchi...";
   clearError();
-
   try {
-    const res = await fetch(LOCAL_APP_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: currentImage, key: SHARED_SECRET }),
-    });
-    const data = await res.json();
-
-    if (!res.ok || data.status === 'error') {
-      throw new Error(data.message || 'The local Muchi app rejected the request.');
+    const image = await shrinkImage(currentImage, 640);
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(GALLERY_KEY)) || []; } catch (e) {}
+    list.unshift({ prompt: promptEl.value.trim() || 'drawing', image, at: Date.now() });
+    list = list.slice(0, GALLERY_MAX);
+    while (true) {                       // drop the oldest if storage is full
+      try { localStorage.setItem(GALLERY_KEY, JSON.stringify(list)); break; }
+      catch (e) { if (list.length <= 1) throw e; list.pop(); }
     }
-
-    sendBtn.textContent = "Sent!";
-    setTimeout(() => { sendBtn.textContent = "Send to Muchi"; }, 2000);
+    sendBtn.textContent = 'Sent!';
+    setTimeout(() => { sendBtn.textContent = 'Send to Muchi'; }, 2000);
   } catch (err) {
-    showError(
-      "Couldn't reach the Muchi app on this computer. Make sure it's running " +
-      "(the customer needs to have opened it) — " + err.message
-    );
-    sendBtn.textContent = "Send to Muchi";
+    showError("Couldn't save the image for Muchi: " + err.message);
   } finally {
     sendBtn.disabled = false;
   }
