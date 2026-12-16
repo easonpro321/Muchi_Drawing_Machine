@@ -24,14 +24,15 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Server is missing OPENAI_API_KEY.' });
   }
 
-  // Tuned for the drawing arm: it has no pen lift (so one unbroken line is
-  // ideal), the path finder merges lines that sit close together, and it
-  // drops tiny details. So ask for a bold, simple, single-line drawing.
+  // Tuned for the drawing arm and for kids: a recognizable coloring-page
+  // style, but simple, with bold well-spaced lines (the path finder merges
+  // lines that sit close together and drops tiny details).
   const plotterPrompt =
-    `A continuous single-line drawing of: ${prompt.trim()}. ` +
-    `The whole picture is ONE unbroken black line, as if drawn without ever lifting the pen. ` +
-    `Very simple and minimal: only the essential shape, drawn with a few smooth, flowing curves, ` +
-    `no small details, no texture, no hair or fur strands, no patterns, no text or letters. ` +
+    `A simple, cute cartoon outline drawing of: ${prompt.trim()}, ` +
+    `in the style of a coloring page for young kids, instantly recognizable. ` +
+    `Keep it simple: only the main outline and a few big inner lines (for example eyes, ` +
+    `a smile, ears or wheels), no small details, no texture, no hair or fur strands, ` +
+    `no patterns, no text or letters. ` +
     `Never draw double outlines or parallel lines close together; keep every line well apart from the others. ` +
     `One subject only, centered, filling most of the frame, with no background, no ground line, ` +
     `no shadows and no border. Uniform medium-thick black line on a plain white background, ` +
